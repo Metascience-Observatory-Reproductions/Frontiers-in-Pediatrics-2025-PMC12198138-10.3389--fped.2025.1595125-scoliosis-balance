@@ -34,14 +34,46 @@ The article does not use the words "simulated", "synthetic" or "seed".
 The workbook is reproduced by this program (shown in Python; the paper names SPSS version 24 for its statistics and no generator):
 
 ```python
+import numpy as np
+
 np.random.seed(42)
+zeros = np.zeros(30)   # control rows of the five clinical columns (Table 2 prints N/A) are the number 0
 # for each row of Table 2, then Table 3: control group first (where it has one), then scoliosis
-age_c = np.random.normal(19.5, 2.3, 30);   age_s = np.random.normal(19.4, 2.5, 30)
-ht_c  = np.random.normal(162.6, 5.4, 30);  ht_s  = np.random.normal(161.8, 5.6, 30)
-wt_c  = np.random.normal(60.5, 8.8, 30);   wt_s  = np.random.normal(58.7, 9.1, 30)
-bmi_c = np.random.normal(22.0, 2.1, 30);   bmi_s = np.random.normal(21.8, 2.2, 30)
-cobb_s = np.random.normal(28.5, 5.8, 30)   # also leg length, pelvic tilt, spinal rotation, duration: scoliosis only
-...                                        # METs, then OSI ... lumbar extension, each control then scoliosis
+age_c = np.random.normal(19.5, 2.3, 30);      age_s = np.random.normal(19.4, 2.5, 30)       # Age
+ht_c  = np.random.normal(162.6, 5.4, 30);     ht_s  = np.random.normal(161.8, 5.6, 30)      # Height_cm
+wt_c  = np.random.normal(60.5, 8.8, 30);      wt_s  = np.random.normal(58.7, 9.1, 30)       # Weight_kg
+bmi_c = np.random.normal(22.0, 2.1, 30);      bmi_s = np.random.normal(21.8, 2.2, 30)       # BMI
+cobb_s = np.random.normal(28.5, 5.8, 30)      # Cobb_Angle, scoliosis only
+leg_s  = np.random.normal(1.2, 0.5, 30)       # Leg_Length_Discrepancy_cm, scoliosis only
+tilt_s = np.random.normal(5.6, 1.2, 30)       # Pelvic_Tilt_deg, scoliosis only
+rot_s  = np.random.normal(7.8, 1.5, 30)       # Spinal_Rotation_deg, scoliosis only
+dur_s  = np.random.normal(4.2, 1.1, 30)       # Duration_AIS_years, scoliosis only
+mets_c = np.random.normal(8.5, 1.2, 30);      mets_s = np.random.normal(7.8, 1.5, 30)       # Physical_Activity_METs
+osi_c = np.random.normal(5.89, 1.36, 30);     osi_s = np.random.normal(6.39, 2.32, 30)      # Overall_Stability_Index
+api_c = np.random.normal(4.59, 1.13, 30);     api_s = np.random.normal(5.1, 1.75, 30)       # A_P_Stability_Index
+mli_c = np.random.normal(3.65, 1.32, 30);     mli_s = np.random.normal(4.26, 1.69, 30)      # M_L_Stability_Index
+time_c = np.random.normal(197.2, 75.22, 30);  time_s = np.random.normal(176.1, 73.82, 30)   # Total_Time_sec
+rt_c = np.random.normal(300.4, 45.3, 30);     rt_s = np.random.normal(320.2, 50.6, 30)      # Reaction_Time_ms
+dc_c = np.random.normal(8.7, 4.82, 30);       dc_s = np.random.normal(9.43, 5.82, 30)       # Overall_Directional_Control_%
+cop_c = np.random.normal(5.4, 1.1, 30);       cop_s = np.random.normal(6.2, 1.3, 30)        # Center_of_Pressure_Displacement_mm
+flex_c = np.random.normal(2.5, 0.85, 30);     flex_s = np.random.normal(3.1, 1.1, 30)       # Lumbar_Proprioception_Error_Flexion_deg
+ext_c = np.random.normal(3.2, 0.9, 30);       ext_s = np.random.normal(4.0, 1.15, 30)       # Lumbar_Proprioception_Error_Extension_deg
+
+# the workbook's 19 numeric columns, 60 rows: 30 controls, then 30 scoliosis
+table = {
+    "Age": (age_c, age_s), "Height_cm": (ht_c, ht_s), "Weight_kg": (wt_c, wt_s), "BMI": (bmi_c, bmi_s),
+    "Cobb_Angle": (zeros, cobb_s), "Leg_Length_Discrepancy_cm": (zeros, leg_s),
+    "Pelvic_Tilt_deg": (zeros, tilt_s), "Spinal_Rotation_deg": (zeros, rot_s),
+    "Duration_AIS_years": (zeros, dur_s), "Physical_Activity_METs": (mets_c, mets_s),
+    "Overall_Stability_Index": (osi_c, osi_s), "A_P_Stability_Index": (api_c, api_s),
+    "M_L_Stability_Index": (mli_c, mli_s), "Total_Time_sec": (time_c, time_s),
+    "Reaction_Time_ms": (rt_c, rt_s), "Overall_Directional_Control_%": (dc_c, dc_s),
+    "Center_of_Pressure_Displacement_mm": (cop_c, cop_s),
+    "Lumbar_Proprioception_Error_Flexion_deg": (flex_c, flex_s),
+    "Lumbar_Proprioception_Error_Extension_deg": (ext_c, ext_s),
+}
+for name, (control, scoliosis) in table.items():
+    print(name, np.concatenate([control, scoliosis]))
 ```
 
 - The 33 blocks of 30 follow each other with no gap: 990 consecutive draws, positions 0-989.
